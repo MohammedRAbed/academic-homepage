@@ -1,6 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const INK = "17, 27, 56";
 
 /* ---------- Running head ---------- */
 
@@ -20,7 +19,7 @@ const INK = "17, 27, 56";
   document.addEventListener("click", (e) => { if (!e.target.closest(".head")) toggle(false); });
 
   // Sections without their own link count towards the one before them.
-  const under = { ginza: "research", referees: "experience", about: null, index: null };
+  const under = { ginza: "research", referees: "experience", about: null };
   const sections = [...document.querySelectorAll("main > section[id], footer[id]")];
   const mark = () => {
     const line = innerHeight * 0.35;
@@ -41,194 +40,131 @@ const INK = "17, 27, 56";
 
 (() => {
   const canvas = $("#jar");
-  const ctx = canvas.getContext("2d");
   const points = Models.jar();
   const cams = Models.cameras();
   const sees = Models.visibility(points, cams);
   const slider = $("#views");
-  const share = (strategy, n) =>
-    Models.covered(Models.counts(Models.choose(strategy, n, sees, points.length), sees, points.length));
-  const percent = (v) => `${Math.round(v * 100)}%`;
+  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const choose = (strategy, n) => Models.choose(strategy, n, sees, points.length);
+  const share = (strategy, n) => {
+    const seen = Models.covered(Models.counts(choose(strategy, n), sees, points.length));
+    return `${Math.round(seen * 100)}%`;
+  };
   for (const n of [4, 10]) {
-    $(`#g${n}`).textContent = percent(share("greedy", n));
-    $(`#e${n}`).textContent = percent(share("even", n));
+    $(`#g${n}`).textContent = share("greedy", n);
+    $(`#e${n}`).textContent = share("even", n);
   }
 
+  const view = JarView(canvas, cams);
+  if (!view) { // no WebGL: a still picture, and the numbers still answer the controls
+    const still = Object.assign(new Image(), { src: "assets/img/jar.webp", alt: "A clay jar with four cameras around it. The parts seen by two or more cameras are lit and the rest is dark." });
+    canvas.replaceWith(still);
+    $(".look").hidden = true;
+    $("#fig-1-caption .try").hidden = true;
+  }
+
+  const SIDE = 0.3; // radians above level
+  const lamps = new Float32Array(cams.length); // how far each lamp is switched on, easing towards chosen
   let chosen = [];
-  let count = new Uint8Array(points.length);
-  const shade = new Float32Array(points.length); // 0 unseen, 1 seen twice; eases towards count
-  let yaw = 0.5;
-  const pitch = 0.3;
-  let width = 0, height = 0, frame = 0, opening = 0, hover = -1;
+  let yaw = 0, pitch = SIDE;
+  let goal = null; // where a button is taking the view
+  let frame = 0, last = 0, opening = 0;
 
-  function set(next) {
-    chosen = next;
-    count = Models.counts(chosen, sees, points.length);
-    $("#views-n").textContent = chosen.length;
-    $("#covered").textContent = percent(Models.covered(count));
-    draw();
-  }
-
-  function project(p) {
-    const c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const x = p.x * c - p.z * s;
-    const z = p.x * s + p.z * c;
-    const y = p.y * cp - z * sp;
-    const depth = p.y * sp + z * cp;
-    const scale = (Math.min(width / 3.25, height / 2.6) * 5.5) / (5.5 - depth);
-    return { x: width / 2 + x * scale, y: height * 0.53 - y * scale, depth, scale };
-  }
-
-  function facing(p) {
-    const z = p.nx * Math.sin(yaw) + p.nz * Math.cos(yaw);
-    return p.ny * Math.sin(pitch) + z * Math.cos(pitch);
-  }
-
-  function drawCamera(i) {
-    const cam = cams[i];
-    const on = chosen.includes(i);
-    const at = project(cam);
-    const alpha = at.depth < 0 ? 0.55 : 1;
-    if (!on && hover !== i) {
-      ctx.fillStyle = `rgba(${INK}, ${alpha * 0.55})`;
-      ctx.beginPath(); ctx.arc(at.x, at.y, 2.2, 0, 7); ctx.fill();
-      return;
-    }
-    // A small pyramid whose open end points at the jar.
-    const d = Math.hypot(cam.x, cam.y, cam.z);
-    const f = [-cam.x / d, -cam.y / d, -cam.z / d];
-    const flat = Math.hypot(f[0], f[2]);
-    const right = [-f[2] / flat, 0, f[0] / flat];
-    const up = [right[1] * f[2] - right[2] * f[1], right[2] * f[0] - right[0] * f[2], right[0] * f[1] - right[1] * f[0]];
-    const corner = (a, b) => project({
-      x: cam.x + f[0] * 0.2 + right[0] * a + up[0] * b,
-      y: cam.y + f[1] * 0.2 + right[1] * a + up[1] * b,
-      z: cam.z + f[2] * 0.2 + right[2] * a + up[2] * b,
-    });
-    const quad = [corner(-0.12, 0.085), corner(0.12, 0.085), corner(0.12, -0.085), corner(-0.12, -0.085)];
-    ctx.lineWidth = on ? 2 : 1.2;
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = `rgba(${INK}, ${alpha})`;
-    ctx.beginPath();
-    for (const q of quad) { ctx.moveTo(at.x, at.y); ctx.lineTo(q.x, q.y); }
-    ctx.stroke();
-    ctx.beginPath();
-    quad.forEach((q, k) => (k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
-    ctx.closePath();
-    ctx.fillStyle = on ? "rgba(255, 199, 31, 0.92)" : "rgba(255, 255, 255, 0.85)";
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  function render() {
+  function render(now) {
     frame = 0;
+    const ease = calm.matches ? 1 : 1 - Math.exp(-Math.min(50, now - last) / 110);
+    last = now;
     let moving = false;
-    ctx.clearRect(0, 0, width, height);
-    const cameraDepth = cams.map((c, i) => [i, project(c).depth]);
-    cameraDepth.filter(([, d]) => d < 0).forEach(([i]) => drawCamera(i));
-
-    const size = Math.max(1.5, Math.min(width, height) / 225);
-    points.forEach((p, i) => {
-      const goal = Math.min(count[i], 2) / 2;
-      const gap = goal - shade[i];
-      if (Math.abs(gap) > 0.01 && !calm.matches) { shade[i] += gap * 0.16; moving = true; } else shade[i] = goal;
-      if (facing(p) < 0.02) return; // on the far side of the jar
-      const at = project(p);
-      const s = shade[i];
-      if (s < 0.75) {
-        ctx.fillStyle = s < 0.25 ? "rgba(255, 255, 255, 0.95)" : "rgba(255, 246, 214, 0.95)";
-        ctx.fillRect(at.x - size / 2, at.y - size / 2, size, size);
-        if (s > 0.25) { ctx.fillStyle = `rgba(${INK}, 0.28)`; ctx.fillRect(at.x - size / 2, at.y - size / 2, size, size); }
-      } else {
-        ctx.fillStyle = `rgba(${INK}, ${0.35 + s * 0.65})`;
-        ctx.fillRect(at.x - size / 2, at.y - size / 2, size, size);
-      }
-    });
-
-    cameraDepth.filter(([, d]) => d >= 0).forEach(([i]) => drawCamera(i));
+    const towards = (from, to, near) => {
+      if (Math.abs(to - from) < near) return to;
+      moving = true;
+      return from + (to - from) * ease;
+    };
+    lamps.forEach((v, i) => { lamps[i] = towards(v, chosen.includes(i) ? 1 : 0, 0.004); });
+    if (goal) {
+      yaw = towards(yaw, goal.yaw, 0.002);
+      pitch = towards(pitch, goal.pitch, 0.002);
+      if (yaw === goal.yaw && pitch === goal.pitch) goal = null;
+    }
+    view.draw({ yaw, pitch, lamps });
     if (moving) draw();
   }
-
-  function draw() { if (!frame) frame = requestAnimationFrame(render); }
-
-  function fit() {
-    const box = canvas.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    width = box.width; height = box.height;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
+  function draw() {
+    if (!view || frame) return;
+    if (performance.now() - last > 100) last = performance.now() - 16;
+    frame = requestAnimationFrame(render);
   }
-  new ResizeObserver(fit).observe(canvas);
+  const light = (next) => { chosen = next; draw(); };
 
-  const strategy = () => $("input[name=strategy]:checked")?.value ?? "greedy";
-  const stop = () => { cancelAnimationFrame(opening); opening = 0; };
-  const apply = () => { stop(); set(Models.choose(strategy(), +slider.value, sees, points.length)); };
+  if (view) {
+    new ResizeObserver(() => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round(canvas.clientHeight * ratio);
+      cancelAnimationFrame(frame);
+      render(performance.now()); // at once: resizing has cleared the canvas
+    }).observe(canvas);
+    canvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+    canvas.addEventListener("webglcontextrestored", () => { view.rebuild(); draw(); });
+  }
+
+  /* Controls */
+  const current = () => $("input[name=strategy]:checked").value;
+  function stopOpening() { cancelAnimationFrame(opening); opening = 0; }
+  function apply() {
+    stopOpening();
+    const n = +slider.value;
+    for (const s of ["side", "even", "greedy"]) $(`#share-${s}`).textContent = share(s, n);
+    $("#views-n").textContent = n;
+    $("#views-word").textContent = words[n];
+    light(choose(current(), n));
+  }
   slider.addEventListener("input", apply);
   document.querySelectorAll("input[name=strategy]").forEach((i) => i.addEventListener("change", apply));
 
-  /* Drag to turn, click a camera to toggle it. */
-  const nearest = (e) => {
-    const box = canvas.getBoundingClientRect();
-    const x = e.clientX - box.left, y = e.clientY - box.top;
-    let best = -1, reach = e.pointerType === "touch" ? 24 : 16;
-    cams.forEach((c, i) => {
-      const at = project(c);
-      const d = Math.hypot(at.x - x, at.y - y);
-      if (d < reach) { reach = d; best = i; }
-    });
-    return best;
-  };
+  $(".look").addEventListener("click", (e) => {
+    const { pitch: tilt, turn } = e.target.closest("button")?.dataset ?? {};
+    if (!tilt && !turn) return;
+    if (opening) apply();
+    goal ??= { yaw, pitch };
+    if (tilt) goal.pitch = (tilt * Math.PI) / 180;
+    if (turn) goal.yaw -= (turn * Math.PI) / 180;
+    draw();
+  });
+
+  /* Drag to turn and tilt, up to a quarter turn each way: straight into the mouth or at the base. */
   let start = null;
   canvas.addEventListener("pointerdown", (e) => {
-    start = { x: e.clientX, yaw, moved: false };
+    if (e.button) return;
+    start = { x: e.clientX, y: e.clientY, yaw, pitch };
     canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("turning");
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (start) {
-      const dx = e.clientX - start.x;
-      if (Math.abs(dx) > 4) { start.moved = true; stopOpeningAt(); canvas.classList.add("turning"); }
-      if (start.moved) { yaw = start.yaw + dx * 0.009; draw(); }
-      return;
-    }
-    const now = nearest(e);
-    if (now !== hover) { hover = now; canvas.classList.toggle("on-camera", now >= 0); draw(); }
+    if (!start) return;
+    if (opening) { apply(); start.yaw = yaw; }
+    goal = null;
+    yaw = start.yaw - (e.clientX - start.x) * 0.009;
+    pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, start.pitch + (e.clientY - start.y) * 0.009));
+    draw();
   });
-  const end = (e) => {
-    if (start && !start.moved && e.type === "pointerup") {
-      const cam = nearest(e);
-      if (cam >= 0) {
-        stopOpeningAt();
-        const next = chosen.includes(cam) ? chosen.filter((c) => c !== cam) : [...chosen, cam];
-        document.querySelectorAll("input[name=strategy]").forEach((i) => (i.checked = false));
-        slider.value = next.length;
-        set(next);
-      }
-    }
-    start = null;
-    canvas.classList.remove("turning");
-  };
+  const end = () => { start = null; canvas.classList.remove("turning"); };
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
-  canvas.addEventListener("pointerleave", () => { if (hover >= 0) { hover = -1; draw(); } });
 
-  // Finish the opening sequence at once if the reader takes over.
-  const all = Models.choose("greedy", 10, sees, points.length);
-  function stopOpeningAt() { if (opening) { stop(); set(all); } }
-
-  /* On arrival the ten views are taken one at a time while the jar makes part of a turn. */
-  if (calm.matches) { yaw = 0.35; set(all); return; }
+  /* On arrival the jar is dark, and the lamps come on one at a time while it makes part of a turn. */
+  const REST = -0.2; // the lamps stand to one side, so lit and dark clay are both in view
+  yaw = REST;
+  if (!view) return;
+  // The browser may have kept the controls from an earlier visit.
+  if (calm.matches || slider.value !== "4" || current() !== "greedy") { apply(); return; }
+  const first = choose("greedy", 4);
   const began = performance.now();
-  const turn = 3600;
-  let shown = -1;
   const step = (now) => {
-    const t = Math.min(1, (now - began) / turn);
-    yaw = 0.35 - 1.5 * Math.pow(1 - t, 3);
-    const n = Math.min(10, Math.floor(t * 12));
-    if (n !== shown) { shown = n; set(all.slice(0, n)); } else draw();
-    if (t < 1) opening = requestAnimationFrame(step);
-    else { opening = 0; set(all); }
+    const t = Math.min(1, Math.max(0, now - began) / 3400);
+    yaw = REST + 1.3 * Math.pow(1 - t, 3);
+    light(first.slice(0, Math.max(0, Math.floor(t * 6.5))));
+    opening = t < 1 ? requestAnimationFrame(step) : 0;
   };
   opening = requestAnimationFrame(step);
 })();

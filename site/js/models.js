@@ -2,24 +2,38 @@
 const Models = (() => {
   /* ---------- Fig. 1: a jar, a set of cameras, and what they can see ---------- */
 
-  // Radius of the jar at a given height, read from a hand-drawn profile.
+  // Radius of the jar at a given height, read from a hand-drawn profile (bottom to top).
   const PROFILE = [
-    [1, 0.19], [0.93, 0.2], [0.9, 0.23], [0.83, 0.35], [0.73, 0.43], [0.5, 0.465],
-    [0, 0.45], [-0.4, 0.4], [-0.7, 0.305], [-0.88, 0.19], [-0.97, 0.08], [-1, 0],
+    [-1, 0], [-0.985, 0.06], [-0.95, 0.115], [-0.88, 0.185], [-0.7, 0.3], [-0.4, 0.4], [0, 0.45],
+    [0.5, 0.465], [0.73, 0.425], [0.83, 0.345], [0.9, 0.235], [0.93, 0.2], [0.96, 0.192], [1, 0.2],
   ];
 
-  function radiusAt(y) {
-    for (let i = 1; i < PROFILE.length; i++) {
-      const [y1, r1] = PROFILE[i];
-      const [y0, r0] = PROFILE[i - 1];
-      if (y >= y1) {
-        const t = (y0 - y) / (y0 - y1);
-        const eased = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
-        return r0 + (r1 - r0) * eased;
-      }
-    }
-    return 0;
+  // Tangents for a smooth curve through the profile that never overshoots it (Fritsch and Butland).
+  const TANGENT = (() => {
+    const step = PROFILE.slice(1).map(([y, r], i) => [y - PROFILE[i][0], (r - PROFILE[i][1]) / (y - PROFILE[i][0])]);
+    return PROFILE.map((_, i) => {
+      if (i === 0) return step[0][1];
+      if (i === PROFILE.length - 1) return step[i - 1][1];
+      const [h0, d0] = step[i - 1], [h1, d1] = step[i];
+      if (d0 * d1 <= 0) return 0;
+      return (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+    });
+  })();
+
+  // Radius and slope (change of radius with height) of the jar's outer wall.
+  function wall(height) {
+    const y = Math.min(1, Math.max(-1, height));
+    let i = 0;
+    while (i < PROFILE.length - 2 && y > PROFILE[i + 1][0]) i++;
+    const [y0, r0] = PROFILE[i], [y1, r1] = PROFILE[i + 1];
+    const h = y1 - y0, t = (y - y0) / h, m0 = TANGENT[i] * h, m1 = TANGENT[i + 1] * h;
+    const r = r0 * (1 + 2 * t) * (1 - t) ** 2 + m0 * t * (1 - t) ** 2 + r1 * t * t * (3 - 2 * t) + m1 * t * t * (t - 1);
+    const slope = (6 * t * (t - 1) * (r0 - r1) + m0 * (1 - t) * (1 - 3 * t) + m1 * t * (3 * t - 2)) / h;
+    return { r: Math.max(0, r), slope };
   }
+
+  // Two loops of clay at the shoulder: centre, loop and tube radius, and how far the loop runs.
+  const HANDLE = { x: 0.455, y: 0.64, ring: 0.125, tube: 0.036, sweep: 2.1 };
 
   // Small seeded generator, so every visitor sees the same jar.
   function random(seed) {
@@ -36,8 +50,7 @@ const Models = (() => {
     const points = [];
     while (points.length < bodyPoints) {
       const y = 1 - 2 * rand();
-      const slope = (radiusAt(y - 0.01) - radiusAt(y + 0.01)) / -0.02;
-      const r = radiusAt(y);
+      const { r, slope } = wall(y);
       // Accept in proportion to surface area, so the cloud has an even density.
       if (rand() > (r * Math.hypot(1, slope)) / 1.1) continue;
       const a = rand() * Math.PI * 2;
@@ -49,13 +62,13 @@ const Models = (() => {
     }
     for (const side of [1, -1]) {
       for (let i = 0; i < 420; i++) {
-        const u = -2.1 + rand() * 4.2;
+        const u = (2 * rand() - 1) * HANDLE.sweep;
         const v = rand() * Math.PI * 2;
-        const R = 0.125, r = 0.036;
+        const { ring: R, tube: r } = HANDLE;
         const out = Math.cos(v) * Math.cos(u), up = Math.cos(v) * Math.sin(u);
         points.push({
-          x: side * (0.455 + (R + r * Math.cos(v)) * Math.cos(u)),
-          y: 0.64 + (R + r * Math.cos(v)) * Math.sin(u),
+          x: side * (HANDLE.x + (R + r * Math.cos(v)) * Math.cos(u)),
+          y: HANDLE.y + (R + r * Math.cos(v)) * Math.sin(u),
           z: r * Math.sin(v),
           nx: side * out, ny: up, nz: Math.sin(v),
         });
@@ -80,7 +93,8 @@ const Models = (() => {
   }
 
   // sees[c] lists the points that camera c looks at within 65 degrees of head-on.
-  function visibility(points, cams, limit = Math.cos((65 * Math.PI) / 180)) {
+  const LIMIT = Math.cos((65 * Math.PI) / 180);
+  function visibility(points, cams, limit = LIMIT) {
     return cams.map((c) => {
       const seen = [];
       points.forEach((p, i) => {
@@ -183,5 +197,5 @@ const Models = (() => {
     return { path, settled, distance: distance[to] };
   }
 
-  return { jar, cameras, visibility, counts, choose, covered, lagrange, kilometres, dijkstra };
+  return { wall, HANDLE, LIMIT, jar, cameras, visibility, counts, choose, covered, lagrange, kilometres, dijkstra };
 })();

@@ -16,7 +16,7 @@
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/stix.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
-  <noscript><style>#jar, .views-controls, .worked, .head-menu, .try { display: none !important; }</style></noscript>
+  <noscript><style>#jar, .look, .views-controls, .worked, .head-menu, .try { display: none !important; }</style></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,9 +33,9 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="head" id="top">
+  <header class="head">
     <a class="head-name" href="#top">
-      <svg viewBox="0 0 48 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 28 10 0H18L20.5 14 30 0H39L48 28H40L38.5 23H30L28.2 28H20.5L25.4 14 16.8 26H14L12.5 14 8 28Z M31.8 17.5H37L34.65 9Z"/></svg>
+      <svg width="36" height="21" viewBox="0 0 48 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 28 10 0H18L20.5 14 30 0H39L48 28H40L38.5 23H30L28.2 28H20.5L25.4 14 16.8 26H14L12.5 14 8 28Z M31.8 17.5H37L34.65 9Z"/></svg>
       <span>Mohammed Abed</span>
     </a>
     <nav class="head-nav" aria-label="Main">
@@ -61,7 +61,7 @@
 
     <section class="cover" aria-labelledby="name">
       <div class="cover-text">
-        <h1 id="name">Mohammed Abed</h1>
+        <h1 id="name"><span class="hello">Hello, I’m</span> Mohammed Abed</h1>
         <p class="cover-lead">I want to know how machine learning can stay reliable when good data is hard to collect.</p>
         <p class="cover-note">Software Development graduate, Islamic University of Gaza. Applying for master’s and PhD programmes.</p>
         <p class="actions">
@@ -70,36 +70,30 @@
         </p>
       </div>
 
-      <figure class="views" id="fig-1">
-        <canvas id="jar" role="img" aria-label="A jar drawn as a cloud of points, with a ring of cameras around it. The controls below change which cameras are used."></canvas>
-        <noscript><img src="assets/img/jar.webp" width="1286" height="1252" alt="A jar drawn as a cloud of points, with ten cameras around it."></noscript>
-        <div class="views-controls">
-          <fieldset class="choice">
-            <legend>Choose views by</legend>
-            <label><input type="radio" name="strategy" value="side"><span>One side</span></label>
-            <label><input type="radio" name="strategy" value="even"><span>Even ring</span></label>
-            <label><input type="radio" name="strategy" value="greedy" checked><span>Greedy</span></label>
-          </fieldset>
-          <label class="slider"><span>Views <output id="views-n">10</output></span>
-            <input type="range" id="views" min="2" max="10" value="10">
-          </label>
-          <p class="views-result"><strong id="covered">76%</strong> of the surface seen at least twice</p>
+      <figure class="views" aria-labelledby="fig-1-caption">
+        <div class="stage" id="fig-1">
+          <canvas id="jar" role="img" aria-label="A clay jar with cameras standing around it. Each camera lights the part of the jar it can see. The controls below change which cameras are used."></canvas>
+          <noscript><img src="assets/img/jar.webp" width="1286" height="1252" alt="A clay jar with four cameras around it. The parts seen by two or more cameras are lit and the rest is dark."></noscript>
+          <div class="look" role="group" aria-label="Look at the jar from">
+            <button type="button" data-pitch="90">Top</button>
+            <button type="button" data-pitch="17">Side</button>
+            <button type="button" data-pitch="-90">Base</button>
+            <button type="button" data-turn="45">Turn</button>
+          </div>
         </div>
-        <figcaption><b>Fig. 1.</b> Ten views of a jar. Finding a point in 3D takes at least two views, so dark points can be placed and pale ones cannot. <span class="try">Drag to turn it. Click a camera to switch it on or off.</span></figcaption>
+        <div class="views-controls">
+          <label class="slider"><span>Number of cameras: <output id="views-n">4</output></span>
+            <input type="range" id="views" min="2" max="10" value="4">
+          </label>
+          <fieldset class="choice">
+            <legend>Surface seen by at least two cameras, if they are chosen by</legend>
+            <label><input type="radio" name="strategy" value="side"><span>One side <b id="share-side">22%</b></span></label>
+            <label><input type="radio" name="strategy" value="even"><span>Even ring <b id="share-even">6%</b></span></label>
+            <label><input type="radio" name="strategy" value="greedy" checked><span>Greedy <b id="share-greedy">35%</b></span></label>
+          </fieldset>
+        </div>
+        <figcaption id="fig-1-caption"><b>Fig. 1.</b> <span id="views-word">Four</span> cameras around a jar, each lighting what it can see. Finding a point in 3D takes at least two views, so clay seen by two or more cameras is fully lit, clay seen by one is dim, and the rest stays dark. <span class="try">Drag to turn or tilt it.</span></figcaption>
       </figure>
-    </section>
-
-    <section class="sheet preface" id="about" aria-labelledby="about-h">
-      <figure class="portrait">
-        <img src="assets/img/mohammed-abed.webp" width="800" height="899" alt="Mohammed Abed in a navy suit and glasses, smiling slightly.">
-      </figure>
-      <div class="prose">
-        <h2 id="about-h">About me</h2>
-        <p class="lede">I started programming at school. What I enjoyed most was the freedom to explore an idea, find out why it failed and gradually make it better.</p>
-        <p>I completed my BSc in Software Development at the Islamic University of Gaza in three and a half years, with a final grade of 89.4%. I worked on client projects throughout, so I kept coming back to my courses with questions that had come from practice.</p>
-        <p>From October 2023 the war in Gaza cut into our access to university buildings, electricity and the internet. I carried on through independent study and remote teaching, and planned my work around the hours when I had power and a connection.</p>
-        <p>In time, I hope to lead a team that works with universities, businesses and community organisations in Palestine, so that their services are easier to use in Arabic and hold up on a weak connection.</p>
-      </div>
     </section>
 
     <section class="sheet" id="research" aria-labelledby="research-h">
@@ -118,8 +112,8 @@
           <h4>How <a href="#fig-1">Fig. 1</a> works</h4>
           <p>A camera sees a point when it looks at the surface within 65° of head-on. Greedy selection adds, at each step, the camera that most increases</p>
           <p class="formula">Σ<sub><i>p</i></sub> min(<i>c<sub>p</sub></i>, 2)</p>
-          <p>where <i>c<sub>p</sub></i> is the number of chosen cameras that see point <i>p</i>. With four views it covers <span id="g4">35%</span> of the jar, against <span id="e4">6%</span> for an even ring. With ten the ring has caught up, at <span id="e10">78%</span> against <span id="g10">76%</span>, probably because the jar is so symmetrical.</p>
-          <p>The jar is synthetic, loosely based on the late antique <a href="https://en.wikipedia.org/wiki/Gaza_Jar">Gaza jar</a>. The model ignores blur, light and self-occlusion. It illustrates the question and is not a GINZA result.</p>
+          <p>where <i>c<sub>p</sub></i> is the number of chosen cameras that see point <i>p</i>. With four views it covers <span id="g4">35%</span> of the jar, against <span id="e4">6%</span> for an even ring. With ten the ring has caught up, at <span id="e10">77%</span> against <span id="g10">76%</span>, probably because the jar is so symmetrical.</p>
+          <p>The jar is synthetic, loosely based on the late antique <a href="https://en.wikipedia.org/wiki/Gaza_Jar">Gaza jar</a>. The base stays dark whichever cameras are chosen, because none of them looks up at it. The model ignores blur, real lighting and self-occlusion. It illustrates the question and is not a GINZA result.</p>
         </aside>
       </article>
 
@@ -137,25 +131,38 @@
     </section>
 
     <section class="sheet role" id="ginza" aria-labelledby="ginza-h">
-      <div class="split">
-        <h2 id="ginza-h">Research experience</h2>
-        <div class="rule prose">
+      <h2 class="title" id="ginza-h">Research experience</h2>
+      <div class="split rule">
+        <div>
           <h3>GINZA research project</h3>
-          <p class="meta">Research Assistant Intern<br>Faculty of Information Technology, Islamic University of Gaza<br><time datetime="2026-09">September</time> to <time datetime="2026-12">December 2026</time></p>
-          <p>GINZA is working towards an AI-ready repository of cultural heritage. The damage to Gaza’s heritage since October 2023 deepened my interest in preserving it, and is why I wanted to take part.</p>
-          <ul>
-            <li>I helped design a low-cost videogrammetry protocol, which records objects on video from many angles.</li>
-            <li>I helped collect the experimental footage.</li>
-            <li>I helped develop Python software that evaluates the protocol and checks whether the images are suitable for future 3D models.</li>
-          </ul>
+          <p class="meta">Research Assistant Intern<br>Faculty of Information Technology, Islamic University of Gaza<br><time datetime="2026-07">July</time> to <time datetime="2026-12">December 2026</time></p>
+          <p class="aim">GINZA is working towards an AI-ready repository of cultural heritage. The damage to Gaza’s heritage since October 2023 deepened my interest in preserving it, and is why I wanted to take part.</p>
         </div>
+        <ul class="prose">
+          <li>I helped design a low-cost videogrammetry protocol, which records objects on video from many angles.</li>
+          <li>I helped collect the experimental footage.</li>
+          <li>I helped develop Python software that evaluates the protocol and checks whether the images are suitable for future 3D models.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sheet preface" id="about" aria-labelledby="about-h">
+      <figure class="portrait">
+        <img src="assets/img/mohammed-abed.webp" width="800" height="899" alt="Mohammed Abed in a navy suit and glasses, smiling slightly.">
+      </figure>
+      <div class="prose">
+        <h2 id="about-h">About me</h2>
+        <p class="lede">I started programming at school. What I enjoyed most was the freedom to explore an idea, find out why it failed and gradually make it better.</p>
+        <p>I completed my BSc in Software Development at the Islamic University of Gaza in three and a half years, with a final grade of 89.4%. I worked on client projects throughout, so I kept coming back to my courses with questions that had come from practice.</p>
+        <p>From October 2023 the war in Gaza cut into our access to university buildings, electricity and the internet. I carried on through independent study and remote teaching, and planned my work around the hours when I had power and a connection.</p>
+        <p>In time, I hope to lead a team that works with universities, businesses and community organisations in Palestine, so that their services are easier to use in Arabic and hold up on a weak connection.</p>
       </div>
     </section>
 
     <section class="band" id="examples" aria-labelledby="examples-h">
       <div class="sheet">
         <div class="opener">
-          <h2 id="examples-h">Figures you can change</h2>
+          <h2 id="examples-h">Interactive figures</h2>
           <p>I wrote both of these algorithms in Java, one for a mathematics course and one for an Android app. They are rebuilt here so you can try your own inputs.</p>
         </div>
         <noscript><p>These two figures need JavaScript. The rest of the page works without it.</p></noscript>
@@ -278,13 +285,14 @@
         <div class="prose">
           <h3>BSc in Software Development</h3>
           <p class="meta">Islamic University of Gaza, Faculty of Information Technology<br>2021 to 2025</p>
-          <p>Final grade 89.4%, Very Good. I finished the four-year degree in three and a half years.</p>
+          <p class="leader final"><span>Final grade, Very Good</span><b>89.4%</b></p>
+          <p>I finished the four-year degree in three and a half years.</p>
 
           <h3>Awards</h3>
           <dl class="awards">
-            <dt>Hani Qaddumi Scholarships Foundation</dt>
+            <dt class="leader"><span>Hani Qaddumi Scholarships Foundation</span><b>50%</b></dt>
             <dd>Merit scholarship covering 50% of tuition, awarded in 2021 for a high school grade of 97.6% and kept until graduation.</dd>
-            <dt>Islamic University of Gaza</dt>
+            <dt class="leader"><span>Islamic University of Gaza</span><b>30%</b></dt>
             <dd>30% tuition reduction for academic excellence, in selected semesters.</dd>
           </dl>
 
@@ -325,40 +333,36 @@
     </section>
 
     <section class="sheet" id="experience" aria-labelledby="experience-h">
-      <div class="split">
-        <h2 id="experience-h">Professional experience</h2>
-        <div>
-          <ol class="jobs">
-            <li>
-              <h3>Full-Stack Developer, freelance</h3>
-              <p class="meta">January to September 2026</p>
-              <p>Built an Arabic bookselling platform, with REST APIs for checkout and orders and role-based access control.</p>
-            </li>
-            <li>
-              <h3>WordPress Developer, freelance</h3>
-              <p class="meta">June to October 2023, September to December 2025</p>
-              <p>Built a multilingual marketplace for many vendors and adapted its vendor and customer pages for each language.</p>
-            </li>
-            <li>
-              <h3>Database Developer, volunteer</h3>
-              <p class="meta">January to June 2023</p>
-              <p>Designed MySQL structures for a web archive of records at the Palestinian Detainees’ Families Association, working remotely.</p>
-            </li>
-            <li>
-              <h3>Android Developer Intern, NewLine Tech, Gaza</h3>
-              <p class="meta">October 2021 to January 2022</p>
-              <p>Developed interface components in Kotlin and XML during my first year at university, and helped with testing and debugging.</p>
-            </li>
-          </ol>
-          <div class="tools" id="tools">
-            <h3>Tools</h3>
-            <dl>
-              <dt>Research</dt><dd>Python for evaluation, multi-angle videogrammetry, image processing</dd>
-              <dt>Core</dt><dd>PHP, Laravel, REST APIs, React, Next.js, PostgreSQL, MySQL, Git</dd>
-              <dt>Familiar</dt><dd>Java, Kotlin, Node.js, Express.js, MongoDB, SQLite, Linux</dd>
-            </dl>
-          </div>
-        </div>
+      <h2 class="title" id="experience-h">Professional experience</h2>
+      <ol class="jobs">
+        <li>
+          <h3>Full-Stack Developer, freelance</h3>
+          <p class="meta">January to September 2026</p>
+          <p>Built an Arabic bookselling platform, with REST APIs for checkout and orders and role-based access control.</p>
+        </li>
+        <li>
+          <h3>WordPress Developer, freelance</h3>
+          <p class="meta">June to October 2023, September to December 2025</p>
+          <p>Built a multilingual marketplace for many vendors and adapted its vendor and customer pages for each language.</p>
+        </li>
+        <li>
+          <h3>Database Developer, volunteer</h3>
+          <p class="meta">January to June 2023</p>
+          <p>Designed MySQL structures for a web archive of records at the Palestinian Detainees’ Families Association, working remotely.</p>
+        </li>
+        <li>
+          <h3>Android Developer Intern, NewLine Tech, Gaza</h3>
+          <p class="meta">October 2021 to January 2022</p>
+          <p>Developed interface components in Kotlin and XML during my first year at university, and helped with testing and debugging.</p>
+        </li>
+      </ol>
+      <div class="tools" id="tools">
+        <h3>Tools</h3>
+        <dl>
+          <div><dt>Research</dt><dd>Python for evaluation, multi-angle videogrammetry, image processing</dd></div>
+          <div><dt>Core</dt><dd>PHP, Laravel, REST APIs, React, Next.js, PostgreSQL, MySQL, Git</dd></div>
+          <div><dt>Familiar</dt><dd>Java, Kotlin, Node.js, Express.js, MongoDB, SQLite, Linux</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -372,43 +376,6 @@
         <li><h3>Prof. Ashraf Maghari</h3><p>Professor of Computer Sciences</p><p>Supervised my graduation project and taught me Mathematical Computation.</p><p><a href="https://orcid.org/0000-0002-8505-6569">Ashraf Maghari on ORCID</a></p></li>
         <li><h3>Dr. Rebhi Baraka</h3><p>Associate Professor, Computer Science</p><p>Taught me Distributed and Cloud Systems, and Entrepreneurship and Freelancing.</p><p><a href="https://orcid.org/0000-0002-0303-9512">Rebhi Baraka on ORCID</a></p></li>
       </ul>
-    </section>
-
-    <section class="band index" id="index" aria-labelledby="index-h">
-      <div class="sheet">
-        <h2 id="index-h">Index</h2>
-        <ul class="index-list">
-          <li><a href="#education">Artificial Intelligence, course</a></li>
-          <li><a href="#education">Awards</a></li>
-          <li><a href="#projects">Bookshop, Arabic online</a></li>
-          <li><a href="#fig-1">Cameras, choice of <span>Fig. 1</span></a></li>
-          <li><a href="#research">Computational imaging</a></li>
-          <li><a href="#research">Connectivity, unreliable</a></li>
-          <li><a href="#education">Courses and grades</a></li>
-          <li><a href="#ginza">Cultural heritage</a></li>
-          <li><a href="#research">Data quality</a></li>
-          <li><a href="#fig-3">Dijkstra’s algorithm <span>Fig. 3</span></a></li>
-          <li><a href="#projects">Document classification</a></li>
-          <li><a href="#research">Efficient AI systems</a></li>
-          <li><a href="#fig-3">Gaza, road graph of <span>Fig. 3</span></a></li>
-          <li><a href="#research">Geometric data analysis</a></li>
-          <li><a href="#ginza">GINZA project</a></li>
-          <li><a href="#fig-1">Greedy selection <span>Fig. 1</span></a></li>
-          <li><a href="#fig-1">Jar, ten views of a <span>Fig. 1</span></a></li>
-          <li><a href="#fig-2">Lagrange interpolation <span>Fig. 2</span></a></li>
-          <li><a href="#education">Languages</a></li>
-          <li><a href="#projects">Luqta</a></li>
-          <li><a href="#research">Machine learning, reliable</a></li>
-          <li><a href="#projects">Marketplace, Old City</a></li>
-          <li><a href="#projects">MiCare</a></li>
-          <li><a href="#projects">Naive Bayes</a></li>
-          <li><a href="#tools">Python</a></li>
-          <li><a href="#referees">Referees</a></li>
-          <li><a href="#education">Scholarship, Qaddumi</a></li>
-          <li><a href="#ginza">Videogrammetry</a></li>
-          <li><a href="#experience">Volunteering</a></li>
-        </ul>
-      </div>
     </section>
   </main>
 
@@ -426,7 +393,6 @@
       </div>
       <figure>
         <img src="assets/img/mohammed-abed-seaside.webp" width="640" height="640" loading="lazy" alt="Mohammed Abed in a black hoodie, smiling, with the sea behind.">
-        <figcaption>Away from the keyboard, by the sea.</figcaption>
       </figure>
     </div>
     <div class="colophon">
@@ -438,6 +404,7 @@
 
   <script src="js/models.js" defer></script>
   <script src="js/roads.js" defer></script>
+  <script src="js/jar.js" defer></script>
   <script src="js/site.js" defer></script>
 </body>
 </html>

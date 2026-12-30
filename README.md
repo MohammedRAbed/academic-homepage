@@ -18,7 +18,8 @@ python3 -m http.server 8000 --directory site
 | Colours, type, spacing, print layout | `site/css/site.css` |
 | Fig. 1 jar and view selection, Fig. 2 and Fig. 3 maths | `site/js/models.js` |
 | Gaza road graph | `site/js/roads.js` |
-| Drawing and controls | `site/js/site.js` |
+| The 3D jar: shape, clay, lamps | `site/js/jar.js` |
+| Fig. 2 and Fig. 3 drawing, all controls | `site/js/site.js` |
 | CV | `site/assets/docs/mohammed-abed-academic-cv.pdf` |
 
 `PRODUCT.md` records the audience and what is kept private. `DESIGN.md` records the visual rules. Neither is published: only `site/` is.

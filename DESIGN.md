@@ -25,16 +25,17 @@ rounded: { all: 0 }
 
 ## Overview
 
-The page is built like a book in a mathematics series: yellow cover, running head, white inside pages, margin notes, numbered figures, an index and a yellow back cover. The figures are live. One light theme, one language.
+The page is built like a book in a mathematics series: yellow cover, running head, white inside pages, margin notes, numbered figures and a yellow back cover. The figures are live. One light theme, one language.
 
 ## Colors
 
 - Yellow fills the cover, running head and back cover. Inside, it only marks something: a data point, a list marker, a short label.
 - Pale yellow is for margin notes and the range inside the data in Fig. 2.
-- Ink is text, rules and solid buttons. In Fig. 1, ink points can be placed in 3D and pale ones cannot.
+- Ink is text, rules and solid buttons. In Fig. 1, ink is also clay that no camera has lit.
+- Terracotta belongs to the jar in Fig. 1 and appears nowhere else.
 - Cobalt is for links, focus outlines and the second-degree curve.
 - The figure tints are for unused roads, unselected places, axes and code on ink. They are not used for text on white.
-- Panel grey sits behind the figures section and the index.
+- Panel grey sits behind the figures section.
 
 ## Typography
 
@@ -47,17 +48,18 @@ Content is at most 82rem wide and shares one left edge with the running head. Se
 ## Components
 
 - **Figure:** plot on white, controls beside it, caption starting "Fig. n." State what is synthetic or simplified.
+- **Jar (Fig. 1):** a solid drawn in WebGL and shaded, the one place shading is allowed. Each chosen camera is a lamp: two or more views light the clay fully, one leaves it dim, none leaves it dark. It opens on four cameras, where the choice of strategy matters most. Without WebGL or JavaScript, `jar.webp` stands in.
 - **Margin note:** pale yellow block next to the paragraph it explains.
 - **Leader line:** course, dotted rule, grade.
 - **Choice and slider:** square, ink on ground, at least 24px targets, keyboard operable.
 
 ## Motion
 
-Motion is limited to the figures (cameras arriving, a route drawing), the navigation underline, and a brief highlight on a heading reached from the index. It is skipped under reduced motion.
+Motion is limited to the figures (cameras arriving, a route drawing), the navigation underline, and a brief highlight on a heading or caption reached by a link. It is skipped under reduced motion.
 
 ## Do and don't
 
 - Do keep square corners, hairlines and numbered captions.
 - Do say what is unknown next to what is claimed.
-- Don't add gradients, shadows, cards, icons as decoration or a dark theme.
+- Don't add cards, icons as decoration or a dark theme. Gradients and shadows belong only to the jar in Fig. 1.
 - Don't use yellow for text on white.
