@@ -1,0 +1,4 @@
+.impeccable/*
+!.impeccable/surfaces/
+.DS_Store
+.netlify/
