@@ -20,15 +20,13 @@ python3 -m http.server 8000 --directory site
 | Gaza road graph | `site/js/roads.js` |
 | The 3D jar: shape, clay, lamps | `site/js/jar.js` |
 | Fig. 2 and Fig. 3 drawing, all controls | `site/js/site.js` |
-| CV | `site/assets/docs/mohammed-abed-academic-cv.pdf` |
 
 `PRODUCT.md` records the audience and what is kept private. `DESIGN.md` records the visual rules. Neither is published: only `site/` is.
 
 ## Before publishing
 
-1. The CV PDF includes a phone number. Replace the file if that should not be public.
-2. In `site/index.html`, change `og:image` to a full URL (`https://…/assets/img/share.png`), because most link previews ignore relative ones.
-3. On Netlify, `netlify.toml` already points at `site/`. On any other host, publish the contents of `site/`.
+1. In `site/index.html`, change `og:image` to a full URL (`https://…/assets/img/share.png`), because most link previews ignore relative ones.
+2. On Netlify, `netlify.toml` already points at `site/`. On any other host, publish the contents of `site/`.
 
 ## Credits
 
