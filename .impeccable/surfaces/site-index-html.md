@@ -1,11 +1,11 @@
 ---
 version: 1
 slug: "site-index-html"
-primary_target: "site/index.html"
+primary_target: "docs/index.html"
 related_targets: []
 ---
 
-# Academic homepage (site/index.html)
+# Academic homepage (docs/index.html)
 
 Mode: Read. Audience: admissions reviewers and prospective supervisors with a few minutes. Job: understand the research interests, check the evidence, get in touch. Proof: runnable figures, graded coursework, research role, referees. General page: no target programme is named.
 

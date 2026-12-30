@@ -4,31 +4,31 @@ A static page: HTML, CSS and plain JavaScript. There is nothing to install or bu
 
 ## Open it
 
-Open `site/index.html` in a browser, or serve it:
+Open `docs/index.html` in a browser, or serve it:
 
 ```bash
-python3 -m http.server 8000 --directory site
+python3 -m http.server 8000 --directory docs
 ```
 
 ## Where things are
 
 | To change | Edit |
 |---|---|
-| Text, projects, grades, links | `site/index.html` |
-| Colours, type, spacing, print layout | `site/css/site.css` |
-| Fig. 1 jar and view selection, Fig. 2 and Fig. 3 maths | `site/js/models.js` |
-| Gaza road graph | `site/js/roads.js` |
-| The 3D jar: shape, clay, lamps | `site/js/jar.js` |
-| Fig. 2 and Fig. 3 drawing, all controls | `site/js/site.js` |
+| Text, projects, grades, links | `docs/index.html` |
+| Colours, type, spacing, print layout | `docs/css/site.css` |
+| Fig. 1 jar and view selection, Fig. 2 and Fig. 3 maths | `docs/js/models.js` |
+| Gaza road graph | `docs/js/roads.js` |
+| The 3D jar: shape, clay, lamps | `docs/js/jar.js` |
+| Fig. 2 and Fig. 3 drawing, all controls | `docs/js/site.js` |
 
-`PRODUCT.md` records the audience and what is kept private. `DESIGN.md` records the visual rules. Neither is published: only `site/` is.
+`PRODUCT.md` records the audience and what is kept private. `DESIGN.md` records the visual rules. Neither is published: only `docs/` is.
 
 ## Publishing
 
-Every push to `main` publishes `site/` to <https://mohammedrabed.github.io/academic-homepage/> through `.github/workflows/pages.yml`. In the repository, Settings > Pages > Source must be "GitHub Actions".
+In Settings > Pages, choose "Deploy from a branch", select `main` and `/docs`, then save. GitHub Pages will publish the contents of `docs/` to <https://mohammedrabed.github.io/academic-homepage/> on pushes to `main`.
 
-If the address changes, update `og:url` and `og:image` in `site/index.html`: link previews need full URLs. `netlify.toml` also points at `site/`, for Netlify.
+If the address changes, update `og:url` and `og:image` in `docs/index.html`: link previews need full URLs. `netlify.toml` also points at `docs/`, for Netlify.
 
 ## Credits
 
-Archivo, STIX Two Text and Spline Sans Mono are used under the SIL Open Font License; licences are in `site/assets/fonts/`. Portraits and project images are Mohammed Abed's own. The jar in Fig. 1 is generated in code and `jar.webp` and `share.png` are captures of it.
+Archivo, STIX Two Text and Spline Sans Mono are used under the SIL Open Font License; licences are in `docs/assets/fonts/`. Portraits and project images are Mohammed Abed's own. The jar in Fig. 1 is generated in code and `jar.webp` and `share.png` are captures of it.
