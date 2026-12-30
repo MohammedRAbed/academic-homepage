@@ -23,10 +23,11 @@ python3 -m http.server 8000 --directory site
 
 `PRODUCT.md` records the audience and what is kept private. `DESIGN.md` records the visual rules. Neither is published: only `site/` is.
 
-## Before publishing
+## Publishing
 
-1. In `site/index.html`, change `og:image` to a full URL (`https://…/assets/img/share.png`), because most link previews ignore relative ones.
-2. On Netlify, `netlify.toml` already points at `site/`. On any other host, publish the contents of `site/`.
+Every push to `main` publishes `site/` to <https://mohammedrabed.github.io/academic-homepage/> through `.github/workflows/pages.yml`. In the repository, Settings > Pages > Source must be "GitHub Actions".
+
+If the address changes, update `og:url` and `og:image` in `site/index.html`: link previews need full URLs. `netlify.toml` also points at `site/`, for Netlify.
 
 ## Credits
 
